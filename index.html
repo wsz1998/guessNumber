@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PC28 · 开奖聊天室</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf1ed;color:#193a31;font:15px "Microsoft YaHei",sans-serif}header{background:#143d34;color:white;padding:22px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header strong{font: bold 28px Georgia;letter-spacing:2px}main{max-width:1080px;margin:32px auto;padding:0 16px;display:grid;grid-template-columns:2fr 1fr;gap:18px}article,aside{background:#fff;border:1px solid #cbd6ce;border-radius:16px;overflow:hidden}section,footer{padding:20px}h1,h2{margin:0 0 12px}h1{font-size:24px}h2{font-size:17px}.status{background:#dceadf;display:flex;align-items:center;justify-content:space-between}.status b{font: bold 32px monospace}#log{height:48vh;overflow:auto;padding:18px;background:#fafcf9}.msg{margin-bottom:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.msg small{display:block;color:#5e776e;margin-bottom:3px}.msg span{display:inline-block;background:#eaf0eb;border-radius:2px 12px 12px;padding:8px 12px}.player span{background:#d9ece3}footer{border-top:1px solid #dee6dd}form{display:flex;gap:8px}input,button,select{font:inherit;border-radius:8px;padding:10px;border:1px solid #c2cfc6}input{width:100%;min-width:0}button{background:#17674e;color:white;cursor:pointer;white-space:nowrap}aside section+section{border-top:1px solid #dee6dd}p{line-height:1.65;color:#52685f}#balance{font: bold 38px Georgia}code{color:#175b44}select{width:100%;margin-bottom:8px}#last{font: bold 22px monospace}small{color:#64776e}@media(max-width:700px){main{grid-template-columns:1fr;margin:12px auto}#log{height:40vh}}
+[hidden]{display:none!important}#gate{max-width:390px;margin:10vh auto;background:white;border-radius:16px;padding:28px}#auth{display:grid;gap:12px}#auth label{display:grid;gap:5px}#mode{background:transparent;color:#17674e;border:0}.msg{display:grid;grid-template-columns:38px 1fr;column-gap:10px}.msg span{justify-self:start;grid-column:2}.avatar{grid-row:span 2;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:13px;color:white;font-size:19px}.account{display:flex;align-items:center;gap:10px}.account button{margin-left:auto;background:white;color:#17674e}#error{color:#9e362a;margin:0}details{margin-top:14px}summary{cursor:pointer}details p{white-space:pre-line}</style><header><strong>PC28</strong><div>积分游戏室</div></header><section id="gate"><h1 id="title">登录聊天室</h1><form id="auth"><label>用户名<input id="name" maxlength="16" autocomplete="username" required></label><label>密码<input id="pwd" type="password" autocomplete="current-password" required></label><small id="hint">使用聊天室账号进入。</small><p role="alert" id="error"></p><button id="enter">登录</button><button type="button" id="mode">没有账号？注册</button></form></section><main id="room" hidden><article><section><h1>开奖聊天室</h1><small id="round"></small></section><section class="status"><div id="phase"></div><b id="clock"></b></section><div id="log" role="log"></div><footer><small id="notice" role="status"></small><form id="chat"><input id="message" autocomplete="off" maxlength="500" placeholder="发送消息或下注指令" required><button>发送</button></form></footer></article><aside><section><h2>我的账户</h2><div class="account"><b id="profile"></b><strong id="who"></strong><button id="logout">退出</button></div><p>可用积分<br><b id="balance"></b></p><small id="stake"></small><details><summary>我的最近 50 注</summary><p id="bets"></p></details></section><section><h2>积分排行榜</h2><ol id="ranking"></ol></section><section><h2>上期开奖</h2><div id="last">等待首次开奖</div><details><summary>最近 20 期开奖</summary><p id="draws"></p></details></section><section><h2>群指令</h2><p><code>单1000 大单2000</code><br><code>100押3</code>　押 100 积分猜和值 3<br>允许负分下注，查分仅显示余额。<br>各注可用空格、逗号分隔。</p><small>0–13 为小，14–27 为大。每期 40 秒，最后 10 秒封盘。命中按下注额 × 赔率返还，含本金。</small><details><summary>玩法赔率</summary><p id="effective"></p><p>大、小、单、双 2 倍<br>大单、小双 4.2 倍；大双、小单 4.6 倍<br>极大（22–27）、极小（0–5）15 倍<br>豹子 88 倍；顺子 18 倍；对子 3.4 倍</p><p>豹子为三位相同，对子为恰有两位相同，顺子为排序后三位连续，不首尾相接。示例：顺子10 对子20</p><p>和值／赔率<br>0、27　999 倍<br>1、26　328 倍<br>2、25　180 倍<br>3、24　105 倍<br>4、23　75 倍<br>5、22　45 倍<br>6、21　38 倍<br>7、20　27 倍<br>8、19　22 倍<br>9、18　19 倍<br>10、17　17 倍<br>11、16　16 倍<br>12、15　14 倍<br>13、14　13 倍</p></details><small></small></section></aside></main>
+<script>
+const el=id=>document.getElementById(id);
+let registering=false,active=false,timer,lastMessage=0,generation=0;
+async function api(path,body){
+ const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const obj=await r.json();
+ if(!r.ok){const err=new Error(obj.error||'请重新登录');err.status=r.status;throw err}
+ return obj;
+}
+function avatar(icon){const b=document.createElement('b');b.className='avatar';b.style.background='#dceadf';b.textContent=icon||'🤖';return b}
+function render(s){
+ el('profile').replaceChildren(avatar(s.avatar));el('who').textContent=s.name;
+ el('balance').textContent=s.balance;el('stake').textContent='本期已下注 '+s.stake+' 积分';
+ el('effective').textContent='每注最低 10 积分。大小单双最高 60000，组合最高 30000，其余玩法最高 10000。遇 13、14 正常赔付。';el('ranking').replaceChildren(...s.ranking.map(row=>{const li=document.createElement('li');li.textContent=row.name+'　'+row.balance+' 积分';return li}));el('round').textContent='第 '+s.rid+' 期';const age=s.now-s.start,locked=s.closed||age>=30;
+ el('phase').textContent=s.paused?'开奖已暂停':locked?'已封盘 · 距开奖':'接受下注 · 距封盘';
+ const t=Math.max(0,Math.ceil((locked?40:30)-age));el('clock').textContent=s.paused?'—':[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
+ el('last').textContent=s.draws[0]?.result||'等待首次开奖';
+ el('draws').textContent=s.draws.map(d=>'第 '+d.id+' 期　'+d.result).join('\n')||'暂无记录';
+ el('bets').textContent=s.bets.map(b=>'第 '+b.rid+' 期　'+b.tag+' × '+b.amount+'　'+(b.hit===null?'待开奖':b.hit?(b.paid10==null?'旧注待结算':'已返还 '+b.paid10/10+' 积分'):'未命中')).join('\n')||'暂无下注';
+ const newest=s.messages.at(-1)?.id||0;
+ if(newest!==lastMessage){
+  const box=el('log'),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<50;
+  box.replaceChildren(...s.messages.map(m=>{
+   const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('span');
+   d.className='msg '+(m.name?'player':'');a.textContent=(m.name||'开奖机器人')+' · '+new Date(m.stamp*1000).toLocaleTimeString('zh-CN');
+   b.textContent=m.body;d.append(avatar(m.avatar),a,b);return d;
+  }));
+  if(bottom||!lastMessage)box.scrollTop=box.scrollHeight;lastMessage=newest;
+ }
+}
+function gate(){generation++;active=false;clearTimeout(timer);el('room').hidden=true;el('gate').hidden=false;lastMessage=-1;el('message').value=''}
+async function poll(){
+ const g=generation;
+ try{const s=await api('state');if(g!==generation)return;render(s);el('notice').textContent=''}
+ catch(err){if(g!==generation)return;if(err.status===401){gate();return}el('notice').textContent='连接中断，正在重连'}
+ if(active&&g===generation)timer=setTimeout(poll,450);
+}
+el('mode').onclick=()=>{
+ registering=!registering;el('title').textContent=registering?'注册聊天室账号':'登录聊天室';
+ el('enter').textContent=registering?'注册并进入':'登录';el('mode').textContent=registering?'已有账号？登录':'没有账号？注册';
+ el('pwd').autocomplete=registering?'new-password':'current-password';el('hint').textContent=registering?'密码为 6–128 字，注册后将获得专属头像。':'使用聊天室账号进入。';el('error').textContent='';
+};
+el('auth').onsubmit=async e=>{
+ e.preventDefault();el('enter').disabled=true;
+ try{await api(registering?'register':'login',{name:el('name').value,password:el('pwd').value});el('pwd').value='';el('error').textContent='';
+ active=true;generation++;el('room').hidden=false;el('gate').hidden=true;lastMessage=-1;await poll()}
+ catch(err){el('error').textContent=err.message}finally{el('enter').disabled=false}
+};
+el('logout').onclick=async()=>{try{await api('logout',{});gate();if(registering)el('mode').click()}catch(err){el('notice').textContent=err.message}};
+el('chat').onsubmit=async e=>{
+ e.preventDefault();const input=el('message'),text=input.value.trim();if(!text||input.readOnly)return;
+ input.readOnly=true;try{await api('chat',{text});input.value=''}catch(err){el('notice').textContent=err.message}finally{input.readOnly=false;input.focus()}
+};
+</script></html>

@@ -1,0 +1,19 @@
+[Unit]
+Description=PC28 chat room
+After=network.target
+[Service]
+User=pc28room
+Group=pc28room
+StateDirectory=pc28-room
+StateDirectoryMode=0700
+WorkingDirectory=/opt/pc28-room
+ExecStart=/usr/libexec/platform-python /opt/pc28-room/app.py
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target
